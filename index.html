@@ -201,7 +201,7 @@
   </div>
   <nav>
     <a href="#inicio" class="active"><span class="n">00</span> Inicio</a>
-    <a href="#choclo"><span class="n">01</span> El main choclo</a>
+    <a href="#choclo"><span class="n">01</span> El main "choclo"</a>
     <a href="#void"><span class="n">02</span> Funciones void</a>
     <a href="#parametros"><span class="n">03</span> Parámetros y argumentos</a>
     <a href="#limite"><span class="n">04</span> El límite del void</a>
@@ -233,7 +233,7 @@
 <!-- ============ 01 EL CHOCLO ============ -->
 <section id="choclo">
   <span class="eyebrow">Tema 01</span>
-  <h2>El main choclo</h2>
+  <h2>El main "choclo"</h2>
   <p class="lead">Este es el kiosco de la U2, pero versión completa: con validaciones, con las cuatro opciones desarrolladas, con vuelta al menú. Funciona perfecto. Y sin embargo…</p>
 
   <div class="codewrap"><button class="copybtn">Copiar</button><pre><span class="kw">public static void</span> <span class="met">main</span>(<span class="cls">String</span>[] args) {
@@ -282,7 +282,7 @@
 
   <div class="box warn">
     <span class="t">🔍 Desafío de lectura</span>
-    Sin mirar los comentarios: ¿dónde empieza y dónde termina la parte que compra? ¿Y si mañana hay que agregar la opción 5 "Cargar saldo", dónde la meterías sin romper nada? Tardaste, ¿no? Ese tiempo que tardaste en <em>leer</em> tu propio programa, es el costo del main choclo.
+    Sin mirar los comentarios: ¿dónde empieza y dónde termina la parte que compra? ¿Y si mañana hay que agregar la opción 5 "Cargar saldo", dónde la meterías sin romper nada? Tardaste, ¿no? Ese tiempo que tardaste en <em>leer</em> tu propio programa, es el costo del main "choclo".
   </div>
 
   <p>Y hay un segundo problema, más grave: el menú de este kiosco se muestra igual en tres lugares distintos del programa real. Tres copias del mismo código. El día que cambie un precio, hay que acordarse de corregir <em>las tres</em> — y siempre alguna se olvida.</p>
@@ -297,7 +297,7 @@
 <section id="void">
   <span class="eyebrow">Tema 02</span>
   <h2>Funciones void: piezas con nombre</h2>
-  <p class="lead">Una función <code class="inline">void</code> (también llamada <em>procedimiento</em>) es un bloque que HACE algo — muestra, repite, decora — pero no devuelve ningún dato. Es la primera herramienta para partir el choclo.</p>
+  <p class="lead">Una función <code class="inline">void</code> (también llamada <em>procedimiento</em>) es un bloque que HACE algo — muestra, repite, decora — pero no devuelve ningún dato. Es la primera herramienta para partir el "choclo".</p>
 
   <h3>La sintaxis</h3>
   <div class="codewrap"><button class="copybtn">Copiar</button><pre><span class="com">// DECLARAR la función (fuera del main, dentro de la clase):</span>
@@ -338,7 +338,7 @@
 }</pre></div>
 
   <figure>
-    <svg viewBox="0 0 700 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="El main llama a las funciones en orden">
+    <svg viewBox="0 0 700 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="El main llama a las funciones en orden">
       <defs><marker id="arrf" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#f0a04b"/></marker></defs>
       <rect x="30" y="60" width="150" height="140" rx="10" fill="#26272e" stroke="#f0a04b" stroke-width="2"/>
       <text x="105" y="88" fill="#ffd166" font-size="14" text-anchor="middle" font-family="Consolas" font-weight="bold">main</text>
@@ -354,14 +354,34 @@
       <line x1="185" y1="110" x2="412" y2="48" stroke="#f0a04b" stroke-width="2" marker-end="url(#arrf)"/>
       <line x1="185" y1="135" x2="412" y2="130" stroke="#f0a04b" stroke-width="2" marker-end="url(#arrf)"/>
       <line x1="185" y1="162" x2="412" y2="212" stroke="#f0a04b" stroke-width="2" marker-end="url(#arrf)"/>
-      <text x="300" y="30" fill="#a9abb3" font-size="12" text-anchor="middle" font-family="Trebuchet MS">El main es el director de orquesta:</text>
-      <text x="300" y="46" fill="#a9abb3" font-size="12" text-anchor="middle" font-family="Trebuchet MS">no toca los instrumentos, indica quién toca y cuándo.</text>
     </svg>
+    <figcaption>El main es el director de orquesta: no toca los instrumentos, indica quién toca y cuándo.</figcaption>
   </figure>
 
   <div class="box tip">
     <span class="t">💡 Los nombres son documentación gratis</span>
     <code class="inline">mostrarSaludo()</code> se explica solo — no hace falta un comentario que diga "acá se muestra el saludo". Regla de oro para nombrar funciones: <em>verbo + qué cosa</em> (mostrarMenu, calcularPromedio, validarEdad). Si no podés nombrar la función con un verbo claro, probablemente está haciendo más de una cosa… y hay que partirla.
+  </div>
+
+  <h3>El return; en las funciones void</h3>
+  <p>Una función void no devuelve datos, pero sí puede usar <code class="inline">return;</code> a secas (sin ningún valor). Significa una sola cosa: <em>"terminá la función ACÁ"</em>. Sirve para cortar antes de tiempo cuando no tiene sentido seguir. Un ejemplo, siguiendo con el sistema de turnos:</p>
+
+  <div class="codewrap"><button class="copybtn">Copiar</button><pre><span class="kw">public static void</span> <span class="met">confirmarSalida</span>() {
+    <span class="cls">Scanner</span> entrada = <span class="kw">new</span> <span class="cls">Scanner</span>(<span class="cls">System</span>.in);
+
+    <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"¿Seguro que querés salir? Ingresá 's' o 'n':"</span>);
+    <span class="kw">char</span> respuesta = entrada.<span class="met">next</span>().<span class="met">charAt</span>(<span class="num">0</span>);
+
+    <span class="kw">if</span> (respuesta != <span class="str">'s'</span>) {
+        <span class="kw">return</span>;  <span class="com">// corta la función ACÁ: la despedida de abajo NO se muestra</span>
+    }
+
+    <span class="cls">System</span>.err.<span class="met">println</span>(<span class="str">"Gracias por usar el sistema. ¡Hasta luego!"</span>);
+}</pre></div>
+
+  <div class="box warn">
+    <span class="t">⚠️ return; corta, no devuelve</span>
+    En void, el <code class="inline">return;</code> va siempre <em>solo, sin nada al lado</em>. Es un botón de "hasta acá llegué", no una entrega de datos. Más adelante en la unidad vas a conocer al return con valor — es otra historia, y conviene no mezclarlas.
   </div>
 
   <div class="btnrow">
@@ -426,12 +446,7 @@
     Los argumentos se acomodan en los parámetros <em>por posición</em>: en <code class="inline">restar(10, 4)</code>, el 10 cae en <code class="inline">a</code> y el 4 en <code class="inline">b</code>. Si los invertís, la cuenta da otra cosa. Y si la función espera <code class="inline">int</code> y le pasás un <code class="inline">String</code>, Eclipse te frena antes de ejecutar.
   </div>
 
-  <div class="box think">
-    <span class="t">🧠 Repaso relámpago</span>
-    En <code class="inline">repetirLinea("*", 5)</code>, que dibuja una línea de asteriscos: ¿cuáles son los argumentos? ¿Cómo se declararían los parámetros? ¿Qué estructura de la U1 usarías adentro para repetir el símbolo? (Pista: sabés exactamente cuántas veces se repite…)
-  </div>
-
-  <div class="btnrow">
+    <div class="btnrow">
     <a class="btn github" href="https://github.com/psebastian92/funciones_Java/tree/main/src/procedimientos" target="_blank">⌥ Ejemplos completos en GitHub</a>
   </div>
 </section>
@@ -649,24 +664,9 @@
     <span class="kw">return</span> a + b;
 }</pre></div>
 
-  <div class="box tip">
-    <span class="t">💡 Un return "pelado" en void sí existe</span>
-    Dentro de una función void, <code class="inline">return;</code> a secas (sin valor) es válido: significa "terminá la función acá". Se usa como guardia de entrada: si el dato no sirve, <code class="inline">return;</code> y chau — el resto de la función ni se ejecuta.
-  </div>
+  <p>Ojo con no confundir esto con el <code class="inline">return;</code> <em>pelado</em> (sin valor) que viste en el Tema 02: ese sí es válido en void, porque no devuelve nada — solo corta la función.</p>
 
-  <div class="codewrap"><button class="copybtn">Copiar</button><pre><span class="kw">public static void</span> <span class="met">mostrarNota</span>(<span class="kw">int</span> nota) {
-    <span class="kw">if</span> (nota &lt; <span class="num">1</span> || nota &gt; <span class="num">10</span>) {
-        <span class="cls">System</span>.err.<span class="met">println</span>(<span class="str">"Nota inválida."</span>);
-        <span class="kw">return</span>;  <span class="com">// termina la función ACÁ; la línea de abajo no se ejecuta</span>
-    }
-    <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"Tu nota es: "</span> + nota);
-}</pre></div>
-
-  <div class="box think">
-    <span class="t">🧠 Autoevaluación relámpago</span>
-    Decidí void o retorno para cada una, con la pregunta guía: ① mostrar el logo del kiosco ② verificar si hay saldo suficiente ③ calcular el vuelto ④ imprimir el ticket ⑤ armar el texto del ticket para después imprimirlo o guardarlo. (Ojo con la trampa entre ④ y ⑤…)
-  </div>
-</section>
+    </section>
 
 <!-- ============ 07 LA BATALLA ============ -->
 <section id="batalla">
