@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Funciones en Java — Unidad 3 — LAyED</title>
+<style>
+  :root{
+    --bg:#1e1f24;
+    --bg-side:#141519;
+    --bg-card:#26272e;
+    --bg-code:#101116;
+    --txt:#e8e8ea;
+    --txt-dim:#a9abb3;
+    --accent:#f0a04b;        /* naranja institucional */
+    --accent-soft:#ffd166;   /* amarillo títulos (como las diapos) */
+    --line:#3a3b44;
+    --kw:#569cd6; --str:#ce9178; --num:#b5cea8; --com:#6a9955;
+    --cls:#4ec9b0; --met:#dcdcaa; --err:#f48771;
+    --ok:#7ec97e; --warn:#e8735a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:'Trebuchet MS', 'Segoe UI', Arial, sans-serif;
+    line-height:1.65;
+  }
+  /* ---------- SIDEBAR ---------- */
+  #sidebar{
+    position:fixed; top:0; left:0; bottom:0; width:270px;
+    background:var(--bg-side); border-right:1px solid var(--line);
+    overflow-y:auto; padding:22px 0 40px; z-index:50;
+    transition:transform .25s ease;
+  }
+  #sidebar .brand{
+    padding:0 20px 16px; border-bottom:1px solid var(--line); margin-bottom:12px;
+  }
+  #sidebar .brand h1{font-size:1.02rem; color:var(--accent-soft); letter-spacing:.4px;}
+  #sidebar .brand p{font-size:.78rem; color:var(--txt-dim); margin-top:4px;}
+  #sidebar nav a{
+    display:flex; align-items:center; gap:10px;
+    padding:8px 20px; color:var(--txt-dim); text-decoration:none;
+    font-size:.88rem; border-left:3px solid transparent;
+  }
+  #sidebar nav a .n{
+    font-family:Consolas, monospace; font-size:.72rem; color:var(--accent);
+    min-width:24px; text-align:right;
+  }
+  #sidebar nav a:hover{background:#1c1d23; color:var(--txt);}
+  #sidebar nav a.active{
+    border-left-color:var(--accent); color:var(--accent-soft); background:#1c1d23;
+  }
+  #menuBtn{
+    display:none; position:fixed; top:14px; left:14px; z-index:60;
+    background:var(--accent); color:#181818; border:none; border-radius:8px;
+    width:42px; height:42px; font-size:1.3rem; cursor:pointer; font-weight:bold;
+  }
+  /* ---------- MAIN ---------- */
+  main{margin-left:270px; padding:44px 56px 90px; max-width:1000px;}
+  section{margin-bottom:0; padding-bottom:70px; scroll-margin-top:24px;}
+  section + section{
+    border-top:2px solid var(--line);
+    padding-top:56px;
+    position:relative;
+  }
+  section + section::before{
+    content:""; position:absolute; top:-2px; left:0;
+    width:90px; height:2px; background:var(--accent);
+  }
+  .eyebrow{
+    display:block; font-family:Consolas, monospace; font-size:.78rem; color:var(--accent);
+    letter-spacing:1.5px; text-transform:uppercase; margin-bottom:4px;
+  }
+  h2{
+    font-size:2.1rem; color:#fff; margin:0 0 16px; line-height:1.2;
+    border-bottom:3px solid var(--accent); display:inline-block; padding-bottom:6px;
+  }
+  h3{color:var(--accent-soft); font-size:1.12rem; margin:28px 0 10px;}
+  p{margin-bottom:12px; color:var(--txt);}
+  em{color:var(--accent-soft); font-style:normal;}
+  .lead{color:var(--txt-dim); font-size:1.02rem; margin-bottom:18px;}
+  code.inline{
+    font-family:Consolas, monospace; background:var(--bg-code);
+    padding:2px 7px; border-radius:5px; font-size:.9em; color:var(--accent-soft);
+    border:1px solid var(--line);
+  }
+  /* ---------- CODE BLOCKS ---------- */
+  .codewrap{position:relative; margin:16px 0 22px;}
+  pre{
+    background:var(--bg-code); border:1px solid var(--line);
+    border-left:4px solid var(--accent);
+    border-radius:10px; padding:18px 20px; overflow-x:auto;
+    font-family:Consolas, 'Courier New', monospace; font-size:.88rem; line-height:1.55;
+    color:#d4d4d4;
+  }
+  pre .kw{color:var(--kw);} pre .str{color:var(--str);} pre .num{color:var(--num);}
+  pre .com{color:var(--com); font-style:italic;} pre .cls{color:var(--cls);}
+  pre .met{color:var(--met);} pre .err{color:var(--err);}
+  .copybtn{
+    position:absolute; top:10px; right:10px;
+    background:#2e2f38; color:var(--txt-dim); border:1px solid var(--line);
+    border-radius:6px; padding:4px 10px; font-size:.72rem; cursor:pointer;
+    font-family:Consolas, monospace;
+  }
+  .copybtn:hover{color:var(--accent-soft); border-color:var(--accent);}
+  .console{
+    background:#000; border:1px solid var(--line); border-radius:10px;
+    padding:14px 18px; font-family:Consolas, monospace; font-size:.85rem;
+    color:#cfcfcf; margin:0 0 22px; white-space:pre-wrap;
+  }
+  .console::before{content:"CONSOLA ▸"; display:block; color:#666; font-size:.68rem; letter-spacing:1px; margin-bottom:8px;}
+  .console .in{color:var(--ok);}
+  .console .rojo{color:var(--err);}
+  /* ---------- BOTONES ---------- */
+  .btnrow{display:flex; flex-wrap:wrap; gap:10px; margin:14px 0 8px;}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:9px 16px; border-radius:8px; text-decoration:none;
+    font-size:.85rem; font-weight:bold; border:1px solid transparent;
+    transition:transform .12s ease;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn.video{background:#c4302b; color:#fff;}
+  .btn.github{background:#22232a; color:var(--txt); border-color:var(--line);}
+  .btn.github:hover{border-color:var(--accent);}
+  /* ---------- CAJAS ---------- */
+  .box{
+    border-radius:10px; padding:16px 20px; margin:18px 0;
+    border:1px solid var(--line); background:var(--bg-card);
+  }
+  .box .t{font-weight:bold; display:block; margin-bottom:6px; letter-spacing:.3px;}
+  .box.think{border-left:5px solid var(--accent-soft);}
+  .box.think .t{color:var(--accent-soft);}
+  .box.warn{border-left:5px solid var(--warn);}
+  .box.warn .t{color:var(--warn);}
+  .box.tip{border-left:5px solid var(--ok);}
+  .box.tip .t{color:var(--ok);}
+  /* ---------- TABLAS ---------- */
+  table{
+    width:100%; border-collapse:collapse; margin:16px 0 22px;
+    font-size:.88rem; background:var(--bg-card); border-radius:10px; overflow:hidden;
+  }
+  th{
+    background:#2e2f38; color:var(--accent-soft); text-align:left;
+    padding:10px 14px; font-size:.8rem; letter-spacing:.6px; text-transform:uppercase;
+  }
+  td{padding:9px 14px; border-top:1px solid var(--line); vertical-align:top;}
+  td code, td .mono{font-family:Consolas, monospace; color:var(--accent-soft);}
+  /* ---------- DOS COLUMNAS ---------- */
+  .cols{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:16px 0;}
+  .cols .col{
+    background:var(--bg-card); border:1px solid var(--line);
+    border-radius:10px; padding:16px 18px;
+  }
+  .cols .col h4{color:var(--accent); margin-bottom:8px; font-size:.95rem;}
+  /* ---------- SVG FIG ---------- */
+  figure{margin:22px 0; text-align:center;}
+  figure svg{max-width:100%; height:auto;}
+  figcaption{font-size:.8rem; color:var(--txt-dim); margin-top:8px;}
+  /* ---------- DETALLES COLAPSABLES ---------- */
+  details{
+    background:var(--bg-card); border:1px solid var(--line);
+    border-radius:10px; margin:14px 0; overflow:hidden;
+  }
+  details summary{
+    cursor:pointer; padding:12px 18px; font-weight:bold; color:var(--accent-soft);
+    list-style:none; user-select:none;
+  }
+  details summary::before{content:"▸ "; color:var(--accent);}
+  details[open] summary::before{content:"▾ ";}
+  details .inner{padding:0 18px 16px;}
+  /* ---------- VIDEOS EMBEBIDOS ---------- */
+  .videogrid{display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin:14px 0 6px;}
+  .videowrap{position:relative; padding-bottom:56.25%; height:0; border-radius:10px; overflow:hidden;
+    border:1px solid var(--line); background:#000;}
+  .videowrap iframe{position:absolute; top:0; left:0; width:100%; height:100%; border:0;}
+  .videowrap figcaption, .vcap{font-size:.8rem; color:var(--txt-dim); margin-top:6px; text-align:center;}
+  /* ---------- FOOTER ---------- */
+  footer{
+    margin-left:270px; padding:26px 56px; border-top:1px solid var(--line);
+    color:var(--txt-dim); font-size:.8rem; text-align:center;
+  }
+  @media(max-width:920px){
+    #sidebar{transform:translateX(-100%);}
+    #sidebar.open{transform:translateX(0);}
+    #menuBtn{display:block;}
+    main, footer{margin-left:0; padding:70px 22px 70px;}
+    .cols{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<button id="menuBtn" aria-label="Abrir menú">☰</button>
+
+<aside id="sidebar">
+  <div class="brand">
+    <h1>Funciones en Java</h1>
+    <p>Unidad 3 · LAyED · 4° TC<br>Prof. Sebastián Muñoz</p>
+  </div>
+  <nav>
+    <a href="#inicio" class="active"><span class="n">00</span> Inicio</a>
+    <a href="#choclo"><span class="n">01</span> El main choclo</a>
+    <a href="#void"><span class="n">02</span> Funciones void</a>
+    <a href="#parametros"><span class="n">03</span> Parámetros y argumentos</a>
+    <a href="#limite"><span class="n">04</span> El límite del void</a>
+    <a href="#retorno"><span class="n">05</span> Funciones con retorno</a>
+    <a href="#errores"><span class="n">06</span> ¿void o retorno? + errores clásicos</a>
+    <a href="#batalla"><span class="n">07</span> Integrador: la batalla</a>
+  </nav>
+</aside>
+
+<main>
+
+<!-- ============ 00 INICIO ============ -->
+<section id="inicio">
+  <span class="eyebrow">Unidad 3 · Material de ayuda</span>
+  <h2>Funciones en Java</h2>
+  <p class="lead">Tus programas ya toman decisiones (U1) y desconfían de los datos (U2). El problema ahora es otro: <em>crecieron</em>, y un programa grande metido entero en el main se vuelve ilegible. Esta unidad enseña a partir el problema en piezas con nombre: las <em>funciones</em>.</p>
+
+  <div class="box tip">
+    <span class="t">La idea en una frase</span>
+    Una función es un bloque de código con <em>nombre propio</em> que hace UNA cosa. La escribís una vez, y la llamás (usás) todas las veces que quieras, desde donde quieras.
+  </div>
+
+  <div class="box think">
+    <span class="t">🧠 La pregunta guía de toda la unidad</span>
+    Frente a cada función que escribas: <em>¿esta función tiene que HACER algo, o tiene que DEVOLVERME algo?</em> De esa respuesta sale todo: si es void o si retorna un valor. Al final del material vas a poder contestarla sin dudar.
+  </div>
+</section>
+
+<!-- ============ 01 EL CHOCLO ============ -->
+<section id="choclo">
+  <span class="eyebrow">Tema 01</span>
+  <h2>El main choclo</h2>
+  <p class="lead">Este es el kiosco de la U2, pero versión completa: con validaciones, con las cuatro opciones desarrolladas, con vuelta al menú. Funciona perfecto. Y sin embargo…</p>
+
+  <div class="codewrap"><button class="copybtn">Copiar</button><pre><span class="kw">public static void</span> <span class="met">main</span>(<span class="cls">String</span>[] args) {
+    <span class="cls">Scanner</span> entrada = <span class="kw">new</span> <span class="cls">Scanner</span>(<span class="cls">System</span>.in);
+    <span class="kw">int</span> opcion;
+    <span class="kw">float</span> saldo = <span class="num">2500</span>;
+
+    <span class="kw">do</span> {
+        <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"\n===== KIOSCO DEL COLE ====="</span>);
+        <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"1. Ver productos"</span>);
+        <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"2. Comprar"</span>);
+        <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"3. Ver mi saldo"</span>);
+        <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"4. Salir"</span>);
+        opcion = entrada.<span class="met">nextInt</span>();
+
+        <span class="kw">if</span> (opcion &lt; <span class="num">1</span> || opcion &gt; <span class="num">4</span>) {
+            <span class="cls">System</span>.err.<span class="met">println</span>(<span class="str">"Error: opcion inexistente."</span>);
+        }
+
+        <span class="kw">switch</span> (opcion) {
+            <span class="kw">case</span> <span class="num">1</span>:
+                <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"--- PRODUCTOS ---"</span>);
+                <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"Alfajor: $800"</span>);
+                <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"Gaseosa: $1200"</span>);
+                <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"Chicles: $300"</span>);
+                <span class="kw">break</span>;
+            <span class="kw">case</span> <span class="num">2</span>:
+                <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"Ingrese el precio del producto: "</span>);
+                <span class="kw">float</span> precio = entrada.<span class="met">nextFloat</span>();
+                <span class="kw">while</span> (precio &lt;= <span class="num">0</span>) {
+                    <span class="cls">System</span>.err.<span class="met">println</span>(<span class="str">"Error: precio invalido."</span>);
+                    precio = entrada.<span class="met">nextFloat</span>();
+                }
+                <span class="kw">if</span> (saldo &gt;= precio) {
+                    saldo = saldo - precio;
+                    <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"Compra realizada!"</span>);
+                } <span class="kw">else</span> {
+                    <span class="cls">System</span>.err.<span class="met">println</span>(<span class="str">"Saldo insuficiente."</span>);
+                }
+                <span class="kw">break</span>;
+            <span class="com">// ... y sigue el case 3, el case 4, más validaciones ...</span>
+            <span class="com">// ... imaginate 60 líneas más de esto ...</span>
+        }
+    } <span class="kw">while</span> (opcion != <span class="num">4</span>);
+}</pre></div>
+
+  <div class="box warn">
+    <span class="t">🔍 Desafío de lectura</span>
+    Sin mirar los comentarios: ¿dónde empieza y dónde termina la parte que compra? ¿Y si mañana hay que agregar la opción 5 "Cargar saldo", dónde la meterías sin romper nada? Tardaste, ¿no? Ese tiempo que tardaste en <em>leer</em> tu propio programa, es el costo del main choclo.
+  </div>
+
+  <p>Y hay un segundo problema, más grave: el menú de este kiosco se muestra igual en tres lugares distintos del programa real. Tres copias del mismo código. El día que cambie un precio, hay que acordarse de corregir <em>las tres</em> — y siempre alguna se olvida.</p>
+
+  <div class="box think">
+    <span class="t">🧠 Cómo lo resuelve un programador</span>
+    Igual que el colegio: no hay una persona que hace todo, hay roles con nombre — preceptor, profesor, portero. Cada uno hace UNA cosa, y cuando se necesita, se lo <em>llama por su nombre</em>. Eso exacto vamos a hacer con el código.
+  </div>
+</section>
+
+<!-- ============ 02 VOID ============ -->
+<section id="void">
+  <span class="eyebrow">Tema 02</span>
+  <h2>Funciones void: piezas con nombre</h2>
+  <p class="lead">Una función <code class="inline">void</code> (también llamada <em>procedimiento</em>) es un bloque que HACE algo — muestra, repite, decora — pero no devuelve ningún dato. Es la primera herramienta para partir el choclo.</p>
+
+  <h3>La sintaxis</h3>
+  <div class="codewrap"><button class="copybtn">Copiar</button><pre><span class="com">// DECLARAR la función (fuera del main, dentro de la clase):</span>
+<span class="kw">public static void</span> <span class="met">nombreDeLaFuncion</span>() {
+    <span class="com">// instrucciones que hace la función</span>
+}
+
+<span class="com">// LLAMAR (usar) la función, desde el main o desde otra función:</span>
+<span class="met">nombreDeLaFuncion</span>();</pre></div>
+
+  <h3>Ejemplo: el sistema de turnos</h3>
+  <p>Mirá cómo queda un programa cuando cada parte tiene nombre. El main se lee como un índice:</p>
+
+  <div class="codewrap"><button class="copybtn">Copiar</button><pre><span class="kw">public class</span> <span class="cls">A_Procedimientos</span> {
+
+    <span class="kw">public static void</span> <span class="met">main</span>(<span class="cls">String</span>[] args) {
+        <span class="met">mostrarSaludo</span>();
+        <span class="met">mostrarMenu</span>();
+        <span class="met">mostrarDespedida</span>();
+    }
+
+    <span class="kw">public static void</span> <span class="met">mostrarSaludo</span>() {
+        <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"================================"</span>);
+        <span class="cls">System</span>.err.<span class="met">println</span>(<span class="str">"¡Bienvenido al sistema de turnos!"</span>);
+        <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"================================"</span>);
+    }
+
+    <span class="kw">public static void</span> <span class="met">mostrarMenu</span>() {
+        <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"1 - Sacar turno"</span>);
+        <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"2 - Consultar turno"</span>);
+        <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"3 - Cancelar turno"</span>);
+        <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"4 - Salir"</span>);
+    }
+
+    <span class="kw">public static void</span> <span class="met">mostrarDespedida</span>() {
+        <span class="cls">System</span>.err.<span class="met">println</span>(<span class="str">"Gracias por usar el sistema. ¡Hasta luego!"</span>);
+    }
+}</pre></div>
+
+  <figure>
+    <svg viewBox="0 0 700 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="El main llama a las funciones en orden">
+      <defs><marker id="arrf" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#f0a04b"/></marker></defs>
+      <rect x="30" y="60" width="150" height="140" rx="10" fill="#26272e" stroke="#f0a04b" stroke-width="2"/>
+      <text x="105" y="88" fill="#ffd166" font-size="14" text-anchor="middle" font-family="Consolas" font-weight="bold">main</text>
+      <text x="105" y="115" fill="#a9abb3" font-size="11" text-anchor="middle" font-family="Consolas">mostrarSaludo();</text>
+      <text x="105" y="140" fill="#a9abb3" font-size="11" text-anchor="middle" font-family="Consolas">mostrarMenu();</text>
+      <text x="105" y="165" fill="#a9abb3" font-size="11" text-anchor="middle" font-family="Consolas">mostrarDespedida();</text>
+      <rect x="420" y="20" width="230" height="52" rx="10" fill="#26272e" stroke="#569cd6" stroke-width="2"/>
+      <text x="535" y="51" fill="#569cd6" font-size="13" text-anchor="middle" font-family="Consolas">mostrarSaludo()</text>
+      <rect x="420" y="104" width="230" height="52" rx="10" fill="#26272e" stroke="#569cd6" stroke-width="2"/>
+      <text x="535" y="135" fill="#569cd6" font-size="13" text-anchor="middle" font-family="Consolas">mostrarMenu()</text>
+      <rect x="420" y="188" width="230" height="52" rx="10" fill="#26272e" stroke="#569cd6" stroke-width="2"/>
+      <text x="535" y="219" fill="#569cd6" font-size="13" text-anchor="middle" font-family="Consolas">mostrarDespedida()</text>
+      <line x1="185" y1="110" x2="412" y2="48" stroke="#f0a04b" stroke-width="2" marker-end="url(#arrf)"/>
+      <line x1="185" y1="135" x2="412" y2="130" stroke="#f0a04b" stroke-width="2" marker-end="url(#arrf)"/>
+      <line x1="185" y1="162" x2="412" y2="212" stroke="#f0a04b" stroke-width="2" marker-end="url(#arrf)"/>
+      <text x="300" y="30" fill="#a9abb3" font-size="12" text-anchor="middle" font-family="Trebuchet MS">El main es el director de orquesta:</text>
+      <text x="300" y="46" fill="#a9abb3" font-size="12" text-anchor="middle" font-family="Trebuchet MS">no toca los instrumentos, indica quién toca y cuándo.</text>
+    </svg>
+  </figure>
+
+  <div class="box tip">
+    <span class="t">💡 Los nombres son documentación gratis</span>
+    <code class="inline">mostrarSaludo()</code> se explica solo — no hace falta un comentario que diga "acá se muestra el saludo". Regla de oro para nombrar funciones: <em>verbo + qué cosa</em> (mostrarMenu, calcularPromedio, validarEdad). Si no podés nombrar la función con un verbo claro, probablemente está haciendo más de una cosa… y hay que partirla.
+  </div>
+
+  <div class="btnrow">
+    <a class="btn github" href="https://github.com/psebastian92/funciones_Java/tree/main/src/procedimientos" target="_blank">⌥ Ejemplos de void en GitHub</a>
+  </div>
+</section>
+
+<!-- ============ 03 PARAMETROS ============ -->
+<section id="parametros">
+  <span class="eyebrow">Tema 03</span>
+  <h2>Parámetros y argumentos: funciones que reciben datos</h2>
+  <p class="lead">Las funciones del turno hacen siempre <em>exactamente lo mismo</em>. Pero, ¿y si quiero saludar a Zoe, a Thiago o a quien sea? La función necesita <em>recibir un dato</em> para trabajar. Ahí entran los parámetros.</p>
+
+  <div class="codewrap"><button class="copybtn">Copiar</button><pre><span class="com">// 'nombre' es el PARÁMETRO que recibe la función 'saludar'</span>
+<span class="kw">public static void</span> <span class="met">saludar</span>(<span class="cls">String</span> nombre) {
+    <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"\n¡Hola, "</span> + nombre + <span class="str">"! Bienvenido/a al programa."</span>);
+}
+
+<span class="kw">public static void</span> <span class="met">main</span>(<span class="cls">String</span>[] args) {
+    <span class="met">saludar</span>(<span class="str">"Zoe"</span>);      <span class="com">// acá PASAMOS el ARGUMENTO "Zoe"</span>
+    <span class="met">saludar</span>(<span class="str">"Thiago"</span>);   <span class="com">// misma función, otro dato: otro resultado</span>
+}</pre></div>
+
+  <div class="console">¡Hola, Zoe! Bienvenido/a al programa.
+
+¡Hola, Thiago! Bienvenido/a al programa.</div>
+
+  <div class="box tip">
+    <span class="t">💡 ¿Parámetro o argumento? La distinción en una línea</span>
+    El <em>parámetro</em> es la variable que la función <em>espera</em> recibir (está en la declaración: <code class="inline">String nombre</code>). El <em>argumento</em> es el dato concreto que le <em>pasás</em> al llamarla (<code class="inline">"Zoe"</code>). Parámetro = el casillero; argumento = lo que ponés adentro.
+  </div>
+
+  <h3>Con más de un parámetro: la calculadora</h3>
+  <div class="codewrap"><button class="copybtn">Copiar</button><pre><span class="kw">public static void</span> <span class="met">main</span>(<span class="cls">String</span>[] args) {
+    <span class="met">restar</span>(<span class="num">10</span>, <span class="num">4</span>);      <span class="com">// argumentos: 10 y 4</span>
+    <span class="met">multiplicar</span>(<span class="num">7</span>, <span class="num">6</span>);  <span class="com">// argumentos: 7 y 6</span>
+    <span class="met">dividir</span>(<span class="num">20</span>, <span class="num">5</span>);     <span class="com">// argumentos: 20 y 5</span>
+}
+
+<span class="com">// PARÁMETROS: variables que la función recibe para usar dentro de su código</span>
+<span class="kw">public static void</span> <span class="met">restar</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
+    <span class="kw">int</span> resultado = a - b;
+    <span class="cls">System</span>.out.<span class="met">println</span>(a + <span class="str">" - "</span> + b + <span class="str">" = "</span> + resultado);
+}
+
+<span class="kw">public static void</span> <span class="met">multiplicar</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
+    <span class="kw">int</span> resultado = a * b;
+    <span class="cls">System</span>.out.<span class="met">println</span>(a + <span class="str">" * "</span> + b + <span class="str">" = "</span> + resultado);
+}
+
+<span class="kw">public static void</span> <span class="met">dividir</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
+    <span class="kw">if</span> (b != <span class="num">0</span>) { <span class="com">// Validación para evitar división por cero (¡hola, U2!)</span>
+        <span class="kw">double</span> resultado = (<span class="kw">double</span>) a / b; <span class="com">// casteo para el decimal (¡hola, U1!)</span>
+        <span class="cls">System</span>.out.<span class="met">println</span>(a + <span class="str">" / "</span> + b + <span class="str">" = "</span> + resultado);
+    } <span class="kw">else</span> {
+        <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"Error: No se puede dividir por cero."</span>);
+    }
+}</pre></div>
+
+  <div class="box warn">
+    <span class="t">⚠️ Orden y tipo importan</span>
+    Los argumentos se acomodan en los parámetros <em>por posición</em>: en <code class="inline">restar(10, 4)</code>, el 10 cae en <code class="inline">a</code> y el 4 en <code class="inline">b</code>. Si los invertís, la cuenta da otra cosa. Y si la función espera <code class="inline">int</code> y le pasás un <code class="inline">String</code>, Eclipse te frena antes de ejecutar.
+  </div>
+
+  <div class="box think">
+    <span class="t">🧠 Repaso relámpago</span>
+    En <code class="inline">repetirLinea("*", 5)</code>, que dibuja una línea de asteriscos: ¿cuáles son los argumentos? ¿Cómo se declararían los parámetros? ¿Qué estructura de la U1 usarías adentro para repetir el símbolo? (Pista: sabés exactamente cuántas veces se repite…)
+  </div>
+
+  <div class="btnrow">
+    <a class="btn github" href="https://github.com/psebastian92/funciones_Java/tree/main/src/procedimientos" target="_blank">⌥ Ejemplos completos en GitHub</a>
+  </div>
+</section>
+
+<!-- ============ 04 EL LIMITE ============ -->
+<section id="limite">
+  <span class="eyebrow">Tema 04</span>
+  <h2>El límite del void: la historia de un promedio</h2>
+  <p class="lead">Hasta acá, void parece suficiente. Esta sección te muestra el problema que void <em>no puede resolver</em> — contado en tres actos, con un solo objetivo: calcular promedios de alumnos y compararlos.</p>
+
+  <h3>Acto 1 — Sin funciones: el copy-paste traicionero</h3>
+  <div class="codewrap"><button class="copybtn">Copiar</button><pre><span class="kw">double</span> p1 = (<span class="num">8</span> + <span class="num">6</span>) / <span class="num">2.0</span>;
+<span class="kw">double</span> p2 = (<span class="num">5</span> + <span class="num">7</span>) / <span class="num">2.0</span>;
+<span class="kw">double</span> p3 = (<span class="num">9</span> + <span class="num">9</span>) / <span class="num">2</span>;    <span class="com">// ⚠ acá copié y pegué… y me olvidé el .0</span>
+<span class="com">// La tercera cuenta da MAL (división entera, ¿te acordás de la U1?)</span>
+<span class="com">// y el error está escondido entre líneas casi idénticas.</span></pre></div>
+
+  <h3>Acto 2 — Con void: el dato muere adentro</h3>
+  <div class="codewrap"><button class="copybtn">Copiar</button><pre><span class="kw">public static void</span> <span class="met">calcularPromedio</span>(<span class="kw">int</span> n1, <span class="kw">int</span> n2) {
+    <span class="kw">double</span> promedio = (n1 + n2) / <span class="num">2.0</span>;
+    <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"El promedio es: "</span> + promedio);
+    <span class="com">// Y acá se termina la función. La variable 'promedio' DEJA DE EXISTIR.</span>
+}
+
+<span class="kw">public static void</span> <span class="met">main</span>(<span class="cls">String</span>[] args) {
+    <span class="met">calcularPromedio</span>(<span class="num">8</span>, <span class="num">6</span>);  <span class="com">// muestra 7.0... y el dato se esfumó</span>
+    <span class="met">calcularPromedio</span>(<span class="num">5</span>, <span class="num">7</span>);  <span class="com">// muestra 6.0... y también se esfumó</span>
+
+    <span class="com">// ¿Comparar los promedios? ¿Guardar el mayor? ¿Ver si aprobó?</span>
+    <span class="com">// NO PUEDO. Los datos se fueron. Solo quedó tinta en la consola.</span>
+}</pre></div>
+
+  <div class="box warn">
+    <span class="t">⚠️ Mostrar no es lo mismo que tener</span>
+    El <code class="inline">println</code> le muestra el dato <em>al humano</em>, pero el <em>programa</em> se queda con las manos vacías. Es como si el kiosquero te gritara tu saldo por el pasillo en vez de anotarlo: lo escuchaste, pero no lo tenés para operar.
+  </div>
+
+  <h3>Acto 3 — El "arreglo" con variable global (que no arregla nada)</h3>
+  <div class="codewrap"><button class="copybtn">Copiar</button><pre><span class="kw">static double</span> resultado;  <span class="com">// variable GLOBAL: vive fuera de todas las funciones</span>
+
+<span class="kw">public static void</span> <span class="met">calcular</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
+    resultado = (a + b) / <span class="num">2.0</span>;
+}
+
+<span class="kw">public static void</span> <span class="met">main</span>(<span class="cls">String</span>[] args) {
+    <span class="met">calcular</span>(<span class="num">8</span>, <span class="num">6</span>);   <span class="com">// resultado = 7.0</span>
+    <span class="met">calcular</span>(<span class="num">5</span>, <span class="num">7</span>);   <span class="com">// resultado = 6.0  ← PISÓ el 7.0</span>
+
+    <span class="com">// Perdí el primer valor. Solo existe el último.</span>
+    <span class="com">// No puedo comparar p1 con p2 porque nunca coexistieron.</span>
+}</pre></div>
+
+  <p>Tres intentos, tres fracasos distintos: el copy-paste esconde errores, el void pierde los datos, la global los pisa. Lo que necesitamos es una función que calcule <em>y le entregue el resultado a quien la llamó</em>, para que ese valor viva afuera, en su propia variable. Eso existe, y es el próximo tema. 👇</p>
+</section>
+
+<!-- ============ 05 RETORNO ============ -->
+<section id="retorno">
+  <span class="eyebrow">Tema 05</span>
+  <h2>Funciones con retorno: el dato vuelve a casa</h2>
+  <p class="lead">Una función con retorno hace su trabajo y <em>devuelve</em> el resultado a quien la llamó. Dos cambios en la sintaxis: en lugar de <code class="inline">void</code>, declarás el <em>tipo de dato que devuelve</em>; y adentro, la palabra <code class="inline">return</code> entrega el valor.</p>
+
+  <div class="codewrap"><button class="copybtn">Copiar</button><pre><span class="com">//     el TIPO reemplaza a void ─┐</span>
+<span class="kw">public static</span> <span class="kw">double</span> <span class="met">calcularPromedio</span>(<span class="kw">int</span> n1, <span class="kw">int</span> n2) {
+    <span class="kw">return</span> (n1 + n2) / <span class="num">2.0</span>;   <span class="com">// return ENTREGA el valor y termina la función</span>
+}</pre></div>
+
+  <figure>
+    <svg viewBox="0 0 700 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="El valor retornado viaja de la función a la variable">
+      <defs>
+        <marker id="arrr1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#f0a04b"/></marker>
+        <marker id="arrr2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#7ec97e"/></marker>
+      </defs>
+      <rect x="30" y="60" width="250" height="60" rx="10" fill="#26272e" stroke="#f0a04b" stroke-width="2"/>
+      <text x="155" y="86" fill="#e8e8ea" font-size="13" text-anchor="middle" font-family="Consolas">double p1 =</text>
+      <text x="155" y="106" fill="#dcdcaa" font-size="13" text-anchor="middle" font-family="Consolas">calcularPromedio(8, 6);</text>
+      <rect x="430" y="60" width="240" height="60" rx="10" fill="#26272e" stroke="#569cd6" stroke-width="2"/>
+      <text x="550" y="86" fill="#569cd6" font-size="13" text-anchor="middle" font-family="Consolas">la función calcula...</text>
+      <text x="550" y="106" fill="#b5cea8" font-size="13" text-anchor="middle" font-family="Consolas">return 7.0;</text>
+      <path d="M285,78 L422,78" fill="none" stroke="#f0a04b" stroke-width="2.5" marker-end="url(#arrr1)"/>
+      <text x="353" y="68" fill="#ffd166" font-size="11" text-anchor="middle" font-family="Trebuchet MS">van los argumentos 8 y 6</text>
+      <path d="M422,104 L285,104" fill="none" stroke="#7ec97e" stroke-width="2.5" marker-end="url(#arrr2)"/>
+      <text x="353" y="126" fill="#7ec97e" font-size="11" text-anchor="middle" font-family="Trebuchet MS">vuelve el 7.0 y se guarda en p1</text>
+      <text x="350" y="175" fill="#a9abb3" font-size="12" text-anchor="middle" font-family="Trebuchet MS">Ida y vuelta: los argumentos viajan hacia la función, el return trae el resultado de regreso.</text>
+    </svg>
+  </figure>
+
+  <h3>El promedio, ahora sí resuelto</h3>
+  <div class="codewrap"><button class="copybtn">Copiar</button><pre><span class="kw">public static</span> <span class="kw">double</span> <span class="met">calcularPromedio</span>(<span class="kw">int</span> n1, <span class="kw">int</span> n2) {
+    <span class="kw">return</span> (n1 + n2) / <span class="num">2.0</span>;
+}
+
+<span class="kw">public static void</span> <span class="met">main</span>(<span class="cls">String</span>[] args) {
+    <span class="kw">double</span> p1 = <span class="met">calcularPromedio</span>(<span class="num">8</span>, <span class="num">6</span>);  <span class="com">// p1 = 7.0</span>
+    <span class="kw">double</span> p2 = <span class="met">calcularPromedio</span>(<span class="num">5</span>, <span class="num">7</span>);  <span class="com">// p2 = 6.0</span>
+    <span class="kw">double</span> p3 = <span class="met">calcularPromedio</span>(<span class="num">9</span>, <span class="num">9</span>);  <span class="com">// p3 = 9.0</span>
+
+    <span class="com">// Los tres valores COEXISTEN, cada uno en su variable. Ahora sí puedo operar:</span>
+    <span class="kw">if</span> (p1 &gt; p2) {
+        <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"El alumno 1 le ganó al 2"</span>);
+    }
+    <span class="kw">if</span> (p3 &gt;= <span class="num">6.0</span>) {
+        <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"Alumno 3 aprobado"</span>);
+    }
+}</pre></div>
+
+  <h3>¿Qué tipos puede devolver una función?</h3>
+  <table>
+    <tr><th>Declaración</th><th>Devuelve</th><th>Ejemplo de uso</th></tr>
+    <tr><td><code>public static int ...</code></td><td>Un entero</td><td>contar, sumar enteros</td></tr>
+    <tr><td><code>public static double ...</code></td><td>Un decimal</td><td>promedios, precios</td></tr>
+    <tr><td><code>public static boolean ...</code></td><td>true o false</td><td>¿aprobó? ¿es válido?</td></tr>
+    <tr><td><code>public static String ...</code></td><td>Un texto</td><td>armar un saludo, un mensaje</td></tr>
+    <tr><td><code>public static void ...</code></td><td>NADA — no lleva return con valor</td><td>mostrar, decorar</td></tr>
+  </table>
+
+  <h3>Retornar String y boolean: dos ejemplos del repo</h3>
+  <div class="codewrap"><button class="copybtn">Copiar</button><pre><span class="com">// Función "saludar()", que espera como parámetro un String y RETORNA otro String</span>
+<span class="kw">public static</span> <span class="cls">String</span> <span class="met">saludar</span>(<span class="cls">String</span> nombreEsperado) {
+    <span class="kw">return</span> <span class="str">"Hola "</span> + nombreEsperado;
+}
+
+<span class="com">// Función boolean: responde una pregunta con true o false</span>
+<span class="kw">public static</span> <span class="kw">boolean</span> <span class="met">analizarPositividad</span>(<span class="kw">int</span> numero) {
+    <span class="kw">if</span> (numero &gt;= <span class="num">0</span>) {
+        <span class="kw">return</span> <span class="kw">true</span>;
+    } <span class="kw">else</span> {
+        <span class="kw">return</span> <span class="kw">false</span>;
+    }
+}
+
+<span class="kw">public static void</span> <span class="met">main</span>(<span class="cls">String</span>[] args) {
+    <span class="com">// El retorno se puede guardar en una variable...</span>
+    <span class="cls">String</span> mensaje = <span class="met">saludar</span>(<span class="str">"Pedro"</span>);
+    <span class="cls">System</span>.out.<span class="met">println</span>(mensaje);
+
+    <span class="com">// ...o usar DIRECTO como argumento de otra función (¡encadenado!):</span>
+    <span class="cls">System</span>.out.<span class="met">println</span>( <span class="met">saludar</span>(<span class="str">"Pedro"</span>) );
+
+    <span class="kw">boolean</span> esPositivo = <span class="met">analizarPositividad</span>(-<span class="num">3</span>);
+    <span class="kw">if</span> (esPositivo) {
+        <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"Es un número positivo"</span>);
+    } <span class="kw">else</span> {
+        <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"Es un número negativo"</span>);
+    }
+}</pre></div>
+
+  <div class="box tip">
+    <span class="t">💡 El encadenado: leélo de adentro hacia afuera</span>
+    <code class="inline">System.out.println( saludar("Pedro") )</code>: primero se ejecuta <code class="inline">saludar("Pedro")</code>, que devuelve "Hola Pedro"; ese String reemplaza a la llamada, y el println recibe el texto ya armado. Las funciones con retorno se pueden enchufar unas dentro de otras — de hecho, lo venís haciendo desde la U1 sin saberlo: <code class="inline">datos.nextInt()</code> es una función que RETORNA un int.
+  </div>
+
+  <div class="btnrow">
+    <a class="btn github" href="https://github.com/psebastian92/funciones_Java/tree/main/src/retornoDeValor" target="_blank">⌥ Ejemplos de retorno en GitHub</a>
+  </div>
+</section>
+
+<!-- ============ 06 ERRORES ============ -->
+<section id="errores">
+  <span class="eyebrow">Tema 06</span>
+  <h2>¿void o retorno? + los 3 errores clásicos</h2>
+  <p class="lead">La decisión, con la pregunta guía de la unidad: <em>¿quien llama a la función necesita USAR el resultado después?</em></p>
+
+  <div class="cols">
+    <div class="col">
+      <h4>→ void: la función tiene que HACER algo</h4>
+      <p style="font-size:.9rem;">Mostrar un menú, dibujar una línea, imprimir un saludo. La acción ocurre y no queda ningún dato pendiente. Nadie espera nada de vuelta.</p>
+    </div>
+    <div class="col">
+      <h4>→ retorno: la función tiene que DEVOLVER algo</h4>
+      <p style="font-size:.9rem;">Calcular un promedio, verificar si algo es válido, armar un texto. El resultado se necesita <em>después</em>: para comparar, guardar, decidir o pasar a otra función.</p>
+    </div>
+  </div>
+
+  <h3>Los 3 errores que se cobran víctimas todos los años</h3>
+
+  <p><em>Error 1 — Confundir println con return.</em> El más común de todos. La función "parece" que devuelve porque muestra el número en pantalla:</p>
+  <div class="codewrap"><button class="copybtn">Copiar</button><pre><span class="com">// ❌ MAL: muestra el resultado, pero no lo devuelve</span>
+<span class="kw">public static</span> <span class="kw">double</span> <span class="met">calcularPromedio</span>(<span class="kw">int</span> n1, <span class="kw">int</span> n2) {
+    <span class="cls">System</span>.out.<span class="met">println</span>((n1 + n2) / <span class="num">2.0</span>);
+    <span class="com">// Eclipse marca error: "This method must return a result of type double"</span>
+}
+
+<span class="com">// ✔ BIEN: return entrega el dato; mostrar es tarea de quien llama</span>
+<span class="kw">public static</span> <span class="kw">double</span> <span class="met">calcularPromedio</span>(<span class="kw">int</span> n1, <span class="kw">int</span> n2) {
+    <span class="kw">return</span> (n1 + n2) / <span class="num">2.0</span>;
+}</pre></div>
+
+  <p><em>Error 2 — Prometer y no cumplir: falta el return en un camino.</em> Si la función declara un tipo, TODOS los caminos posibles deben retornar:</p>
+  <div class="codewrap"><button class="copybtn">Copiar</button><pre><span class="com">// ❌ MAL: ¿y si la nota es menor a 6? Ese camino no devuelve nada</span>
+<span class="kw">public static</span> <span class="kw">boolean</span> <span class="met">aprobo</span>(<span class="kw">int</span> nota) {
+    <span class="kw">if</span> (nota &gt;= <span class="num">6</span>) {
+        <span class="kw">return</span> <span class="kw">true</span>;
+    }
+    <span class="com">// Eclipse: "This method must return a result of type boolean"</span>
+}
+
+<span class="com">// ✔ BIEN: los dos caminos retornan</span>
+<span class="kw">public static</span> <span class="kw">boolean</span> <span class="met">aprobo</span>(<span class="kw">int</span> nota) {
+    <span class="kw">if</span> (nota &gt;= <span class="num">6</span>) {
+        <span class="kw">return</span> <span class="kw">true</span>;
+    } <span class="kw">else</span> {
+        <span class="kw">return</span> <span class="kw">false</span>;
+    }
+}</pre></div>
+
+  <p><em>Error 3 — Mezclar void con return de valor.</em> void significa "no devuelvo nada"; devolverle algo es contradecirse:</p>
+  <div class="codewrap"><button class="copybtn">Copiar</button><pre><span class="com">// ❌ MAL: void y return con valor son incompatibles</span>
+<span class="kw">public static void</span> <span class="met">sumar</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
+    <span class="kw">return</span> a + b;
+    <span class="com">// Eclipse: "Void methods cannot return a value"</span>
+}
+
+<span class="com">// ✔ BIEN: si devuelve un int, se declara int</span>
+<span class="kw">public static</span> <span class="kw">int</span> <span class="met">sumar</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
+    <span class="kw">return</span> a + b;
+}</pre></div>
+
+  <div class="box tip">
+    <span class="t">💡 Un return "pelado" en void sí existe</span>
+    Dentro de una función void, <code class="inline">return;</code> a secas (sin valor) es válido: significa "terminá la función acá". Se usa como guardia de entrada: si el dato no sirve, <code class="inline">return;</code> y chau — el resto de la función ni se ejecuta.
+  </div>
+
+  <div class="codewrap"><button class="copybtn">Copiar</button><pre><span class="kw">public static void</span> <span class="met">mostrarNota</span>(<span class="kw">int</span> nota) {
+    <span class="kw">if</span> (nota &lt; <span class="num">1</span> || nota &gt; <span class="num">10</span>) {
+        <span class="cls">System</span>.err.<span class="met">println</span>(<span class="str">"Nota inválida."</span>);
+        <span class="kw">return</span>;  <span class="com">// termina la función ACÁ; la línea de abajo no se ejecuta</span>
+    }
+    <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"Tu nota es: "</span> + nota);
+}</pre></div>
+
+  <div class="box think">
+    <span class="t">🧠 Autoevaluación relámpago</span>
+    Decidí void o retorno para cada una, con la pregunta guía: ① mostrar el logo del kiosco ② verificar si hay saldo suficiente ③ calcular el vuelto ④ imprimir el ticket ⑤ armar el texto del ticket para después imprimirlo o guardarlo. (Ojo con la trampa entre ④ y ⑤…)
+  </div>
+</section>
+
+<!-- ============ 07 LA BATALLA ============ -->
+<section id="batalla">
+  <span class="eyebrow">Tema 07</span>
+  <h2>Integrador: ¡la batalla! 🎮</h2>
+  <p class="lead">Para cerrar, un programa completo donde conviven <em>todas</em> las funciones de la unidad: void para las acciones, retorno boolean para las preguntas, retorno int para los cálculos, y hasta un <code class="inline">return;</code> pelado de guardia. Mirá el main y el bucle del juego: <em>se leen como un cuento</em>, porque cada cosa tiene nombre.</p>
+
+  <div class="codewrap"><button class="copybtn">Copiar</button><pre><span class="kw">public class</span> <span class="cls">B_ProcedimientosSegundoEjemplo</span> {
+
+    <span class="kw">static int</span> vidaJugador = <span class="num">100</span>;
+    <span class="kw">static int</span> vidaEnemigo = <span class="num">80</span>;
+
+    <span class="kw">public static void</span> <span class="met">main</span>(<span class="cls">String</span>[] args) {
+        <span class="met">mostrarInicio</span>();
+        <span class="met">jugar</span>();
+        <span class="met">mostrarResultadoFinal</span>();
+    }
+
+    <span class="kw">public static void</span> <span class="met">jugar</span>() {
+        <span class="cls">Scanner</span> sc = <span class="kw">new</span> <span class="cls">Scanner</span>(<span class="cls">System</span>.in);
+
+        <span class="kw">while</span> (<span class="met">hayGanador</span>() == <span class="kw">false</span>) {  <span class="com">// ← función BOOLEAN decidiendo el bucle</span>
+            <span class="met">mostrarEstado</span>();
+            <span class="met">mostrarMenu</span>();
+
+            <span class="cls">System</span>.out.<span class="met">print</span>(<span class="str">"Elegí una opción: "</span>);
+            <span class="kw">int</span> opcion = sc.<span class="met">nextInt</span>();
+
+            <span class="kw">if</span> (opcion == <span class="num">1</span>) {
+                <span class="met">atacar</span>();
+            } <span class="kw">else if</span> (opcion == <span class="num">2</span>) {
+                <span class="met">curarse</span>();
+            } <span class="kw">else</span> {
+                <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"Opción no válida."</span>);
+                <span class="kw">continue</span>;  <span class="com">// ¡el continue de la U1, Tema 10, en acción!</span>
+            }
+
+            <span class="met">turnoEnemigo</span>();
+        }
+    }
+
+    <span class="com">// FUNCIÓN CON RETORNO boolean: responde la pregunta "¿terminó la batalla?"</span>
+    <span class="kw">public static</span> <span class="kw">boolean</span> <span class="met">hayGanador</span>() {
+        <span class="kw">if</span> (vidaJugador &lt;= <span class="num">0</span> || vidaEnemigo &lt;= <span class="num">0</span>) {
+            <span class="kw">return</span> <span class="kw">true</span>;
+        } <span class="kw">else</span> {
+            <span class="kw">return</span> <span class="kw">false</span>;
+        }
+    }
+
+    <span class="com">// FUNCIÓN CON RETORNO int: calcula un daño aleatorio entre 10 y 20</span>
+    <span class="kw">public static</span> <span class="kw">int</span> <span class="met">calcularDanio</span>() {
+        <span class="kw">return</span> (<span class="kw">int</span>)(<span class="cls">Math</span>.<span class="met">random</span>() * <span class="num">11</span>) + <span class="num">10</span>;
+    }
+
+    <span class="kw">public static void</span> <span class="met">atacar</span>() {
+        <span class="kw">int</span> daño = <span class="met">calcularDanio</span>();  <span class="com">// ← el retorno se guarda... y se usa dos veces abajo</span>
+        vidaEnemigo -= daño;
+        <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"⚔️ Atacaste al enemigo y le quitaste "</span> + daño + <span class="str">" puntos."</span>);
+    }
+
+    <span class="kw">public static void</span> <span class="met">curarse</span>() {
+        <span class="kw">int</span> cura = <span class="num">10</span>;
+        vidaJugador += cura;
+        <span class="kw">if</span> (vidaJugador &gt; <span class="num">100</span>) vidaJugador = <span class="num">100</span>;
+        <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"💊 Te curaste "</span> + cura + <span class="str">" puntos."</span>);
+    }
+
+    <span class="kw">public static void</span> <span class="met">turnoEnemigo</span>() {
+        <span class="kw">if</span> (vidaEnemigo &lt;= <span class="num">0</span>) <span class="kw">return</span>;  <span class="com">// ← return "pelado" en void: si ya murió, corta acá</span>
+
+        <span class="kw">int</span> accion = (<span class="kw">int</span>)(<span class="cls">Math</span>.<span class="met">random</span>() * <span class="num">2</span>); <span class="com">// 0 o 1</span>
+
+        <span class="kw">if</span> (accion == <span class="num">0</span>) {
+            <span class="kw">int</span> daño = <span class="num">10</span>;
+            vidaJugador -= daño;
+            <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"👾 El enemigo te atacó e hizo "</span> + daño + <span class="str">" de daño."</span>);
+        } <span class="kw">else</span> {
+            <span class="kw">int</span> cura = <span class="num">8</span>;
+            vidaEnemigo += cura;
+            <span class="cls">System</span>.out.<span class="met">println</span>(<span class="str">"👾 El enemigo se curó "</span> + cura + <span class="str">" puntos de vida."</span>);
+        }
+    }
+
+    <span class="com">// mostrarInicio, mostrarEstado, mostrarMenu y mostrarResultadoFinal:</span>
+    <span class="com">// están en el repositorio de GitHub. ¡Copialo, jugalo y modificalo!</span>
+}</pre></div>
+
+  <div class="console">🎮 ¡Comienza la batalla!
+
+❤️ Tu vida: 100
+💀 Vida del enemigo: 80
+
+1 - Atacar
+2 - Curarse
+<span class="in">Elegí una opción:</span> 1
+⚔️ Atacaste al enemigo y le quitaste 15 puntos.
+👾 El enemigo te atacó e hizo 10 de daño.
+
+❤️ Tu vida: 90
+💀 Vida del enemigo: 65
+...</div>
+
+  <div class="box tip">
+    <span class="t">💡 Las cuatro especies, en un solo programa</span>
+    Buscalas en el código: <em>void puro</em> (mostrarEstado, curarse: hacen y no devuelven), <em>retorno boolean</em> (hayGanador: responde una pregunta y el while la usa), <em>retorno int</em> (calcularDanio: produce un valor que atacar guarda y usa), y el <em>return; de guardia</em> (turnoEnemigo: corta si el enemigo ya murió). Cada una en su rol exacto.
+  </div>
+
+  <div class="box think">
+    <span class="t">🧠 ¿Y esas variables globales? ¿No eran malas?</span>
+    Buena pregunta. <code class="inline">vidaJugador</code> y <code class="inline">vidaEnemigo</code> son el <em>estado del juego</em>: un dato que muchas funciones necesitan leer Y modificar (atacar, curarse, el turno enemigo). A diferencia del Acto 3 del Tema 04, acá nadie pisa un valor que otro necesitaba — el estado es uno solo y compartido a propósito. Es el uso menos malo de las globales que existe… y aun así, en 5to año vas a conocer la herramienta que las jubila: los objetos. Un <code class="inline">Jugador</code> con su vida adentro. Paciencia. 😉
+  </div>
+
+  <div class="box tip">
+    <span class="t">💡 Desafíos para hacerlo tuyo</span>
+    ① Agregá la opción 3 "Ataque especial" (más daño, pero solo se puede usar 2 veces — ¿contador global?). ② Modificá <code class="inline">calcularDanio</code> para que reciba el mínimo y el máximo como parámetros: <code class="inline">calcularDanio(10, 20)</code> — parámetros y retorno trabajando juntos. ③ Escribí <code class="inline">boolean puedeCurarse()</code> que retorne true solo si la vida es menor a 100, y usala en <code class="inline">curarse()</code> para avisar "ya tenés la vida al máximo". Con la ② y la ③ hechas, la unidad es tuya: nivel jefe final superado.
+  </div>
+
+  <div class="btnrow">
+    <a class="btn github" href="https://github.com/psebastian92/funciones_Java" target="_blank">⌥ Todo el código de la unidad en GitHub</a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Funciones en Java · Unidad 3 · Laboratorio de Algoritmos y Estructuras de Datos · 4° TC<br>
+  Instituto Técnico Nuestra Señora de Fátima (A-893) · Prof. Sebastián Muñoz
+</footer>
+
+<script>
+// Menú móvil
+const menuBtn = document.getElementById('menuBtn');
+const sidebar = document.getElementById('sidebar');
+menuBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+document.querySelectorAll('#sidebar nav a').forEach(a => {
+  a.addEventListener('click', () => sidebar.classList.remove('open'));
+});
+
+// Resaltar sección activa en la sidebar
+const links = document.querySelectorAll('#sidebar nav a');
+const sections = document.querySelectorAll('main section');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
+    }
+  });
+}, {rootMargin: '-30% 0px -60% 0px'});
+sections.forEach(s => obs.observe(s));
+
+// Botones de copiar
+document.querySelectorAll('.copybtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const pre = btn.parentElement.querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      btn.textContent = '¡Copiado!';
+      setTimeout(() => btn.textContent = 'Copiar', 1500);
+    });
+  });
+});
+</script>
+</body>
+</html>
